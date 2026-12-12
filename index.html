@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfcfe">
+  <meta name="description" content="EvolveWM: Sustaining Continuous World State Evolution in World Models.">
+  <title>EvolveWM · Sustaining Continuous World State Evolution in World Models</title>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="style.css?v=20261212.v8">
+</head>
+<body>
+<canvas id="ambient-canvas" aria-hidden="true"></canvas>
+<canvas id="cursor-canvas" aria-hidden="true"></canvas>
+
+<svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.6"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.5 4.7M4 5v6h6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19.5 7" stroke-width="2.4"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" stroke-width="2.4"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></symbol>
+  <symbol id="i-bib" viewBox="0 0 24 24"><path d="M8 4H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"/></symbol>
+</svg>
+
+<header class="topbar" id="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-word">Evolve<b>WM</b></span>
+    </a>
+    <nav class="topnav" id="topnav" aria-label="Section navigation">
+      <a href="#worlds">Worlds</a>
+      <a href="#clock-spotlight">Clock Benchmark</a>
+      <a href="#method">Method</a>
+      <a href="#comparisons">Comparisons</a>
+      <a href="#portability">Portability</a>
+      <a href="#demos">Gallery</a>
+      <a href="#results">Results</a>
+    </nav>
+    <div class="topbar-controls">
+      <button type="button" class="fx-btn" id="fx-toggle" aria-pressed="true" aria-label="Toggle ambient motion">
+        <span aria-hidden="true">✧</span><span class="fx-txt">Motion</span>
+      </button>
+      <div class="speed-pill" role="group" aria-label="Global playback speed">
+        <span class="speed-label">Speed</span>
+        <button type="button" class="speed-btn active" data-rate="1" aria-pressed="true">1×</button>
+        <button type="button" class="speed-btn" data-rate="2" aria-pressed="false">2×</button>
+      </div>
+    </div>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-bar"></span></div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero-section" id="hero">
+    <div class="hero-wash" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div class="hero-eyebrow">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>EXECUTABLE WORLD STATE EVOLUTION</span>
+      </div>
+
+      <h1 class="paper-title">
+        <span class="wordmark-shimmer">EvolveWM</span>: Sustaining Continuous World State Evolution in World Models
+      </h1>
+
+      <div class="paper-authors">
+        <span>Junjie Yang</span>
+        <span>Yixuan Ding</span>
+        <span>Ruijie Quan</span>
+        <span>Yi Yang</span>
+      </div>
+      <div class="paper-affil">ReLER Lab, Zhejiang University</div>
+
+      <div class="hero-links">
+        <a class="pill-btn primary" href="assets/EvolveWM.pdf" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg>
+          Read Paper
+        </a>
+        <a class="pill-btn" href="https://github.com/sanity2023/EvolveWM_Webpage" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+          GitHub
+        </a>
+        <a class="pill-btn" href="#bibtex">
+          <svg class="icon" aria-hidden="true"><use href="#i-bib"/></svg>
+          BibTeX
+        </a>
+      </div>
+
+      <div class="hero-stats" aria-label="Key StEvo-Bench highlights">
+        <div class="hero-stat">
+          <div class="stat-num"><span data-count="99.0" data-decimals="1">99.0</span><small>%</small></div>
+          <div class="stat-tag">Hiding &amp; Return</div>
+        </div>
+        <div class="hero-stat featured">
+          <div class="stat-num"><span data-count="68.0" data-decimals="1">68.0</span><small>%</small></div>
+          <div class="stat-tag">Progress at Return <em class="delta-pill">vs. 0.0% Native</em></div>
+        </div>
+        <div class="hero-stat">
+          <div class="stat-num"><span data-count="72.03" data-decimals="2">72.03</span></div>
+          <div class="stat-tag">Overall Score <em class="delta-pill">+57.7 pp</em></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01. CONTINUOUS MULTI-OBJECT WORLDS -->
+  <section class="section-block pt-tight" id="worlds" aria-labelledby="worlds-heading">
+    <div class="container">
+      <div class="sec-header sec-header-split reveal">
+        <div>
+          <span class="sec-index"><span>01</span> CONTINUOUS WORLDS</span>
+          <h2 id="worlds-heading">Worlds That Keep Running Beyond the Frame</h2>
+        </div>
+        <div class="worlds-toolbar">
+          <button type="button" class="callout-toggle active" id="toggle-callouts" aria-pressed="true">
+            <span class="spark-dot" aria-hidden="true">✦</span>
+            <span>Auto-Pause &amp; Spotlight</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="worlds-stack">
+        <!-- Seaview Room Tour, synchronized at 24 fps -->
+        <article class="world-showcase-card ours-stage reveal" id="card-seaview" data-world="seaview">
+          <header class="world-stage-head">
+            <div class="world-stage-title">
+              <span class="dot-live" aria-hidden="true"></span>
+              <strong>Seaview Room Tour</strong>
+              <span class="stage-meta-pill">40.0 s · Same Initial Image &amp; Prompt</span>
+            </div>
+            <div class="world-stage-actions">
+              <span class="time-chip" id="time-seaview">0.0 / 40.0 s</span>
+              <button type="button" class="micro-btn" data-group-toggle="seaview"><svg class="icon"><use href="#i-pause"/></svg><span>Pause</span></button>
+              <button type="button" class="micro-btn" data-group-replay="seaview"><svg class="icon"><use href="#i-replay"/></svg><span>Replay</span></button>
+            </div>
+          </header>
+
+          <div class="world-compare-pair">
+            <div class="vtile world-subtile ours-tile">
+              <header class="vtile-head">
+                <div class="vtile-title-inline">
+                  <strong>EvolveWM</strong>
+                  <span class="ours-pill">OURS</span>
+                </div>
+                <span class="verdict-pill ok">
+                  <svg class="icon"><use href="#i-check"/></svg>
+                  <span id="seaview-ours-verdict">Sustains All 4 Processes</span>
+                </span>
+              </header>
+              <div class="video-frame" id="frame-seaview-ours">
+                <video id="video-seaview" data-sync-group="seaview" data-sync-master="true" muted loop playsinline preload="auto"
+                       src="assets/v2/world-seaview.mp4"
+                       poster="assets/v2/world-seaview.jpg"
+                       aria-label="EvolveWM Seaview Room Tour"></video>
+                <div class="roi-stage-overlay" id="spot-seaview-ours" aria-hidden="true">
+                  <div class="roi-reticle ok" id="reticle-seaview-ours">
+                    <i class="c-tl"></i><i class="c-tr"></i><i class="c-bl"></i><i class="c-br"></i>
+                    <span class="reticle-badge ok" id="badge-seaview-ours">✓ Gap 1.97 m</span>
+                  </div>
+                </div>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              </div>
+            </div>
+
+            <div class="vtile world-subtile base-subtile">
+              <header class="vtile-head">
+                <strong>SolarWM</strong>
+                <span class="verdict-pill bad">
+                  <svg class="icon"><use href="#i-cross"/></svg>
+                  <span id="seaview-base-verdict">Scene changes on return</span>
+                </span>
+              </header>
+              <div class="video-frame" id="frame-seaview-base">
+                <video id="video-seaview-base" data-sync-group="seaview" muted loop playsinline preload="auto"
+                       src="assets/v2/world-seaview-solarwm.mp4"
+                       poster="assets/v2/world-seaview-solarwm.jpg"
+                       aria-label="SolarWM Seaview Room Tour baseline"></video>
+                <div class="roi-stage-overlay" id="spot-seaview-base" aria-hidden="true">
+                  <div class="roi-reticle bad" id="reticle-seaview-base">
+                    <i class="c-tl"></i><i class="c-tr"></i><i class="c-bl"></i><i class="c-br"></i>
+                    <span class="reticle-badge bad" id="badge-seaview-base">Narrow gap</span>
+                  </div>
+                </div>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shared Draggable Scrub Timeline with Return Milestones -->
+          <div class="world-scrub" id="scrub-seaview" role="slider" tabindex="0" aria-label="Scrub Seaview Room Tour timeline" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0">
+            <div class="scrub-rail">
+              <div class="scrub-fill" id="fill-seaview"></div>
+              <i class="scrub-marker" data-beat-marker="seaview:0" style="left:24.1%" title="9.7 s · Curtains return"></i>
+              <i class="scrub-marker" data-beat-marker="seaview:1" style="left:35.6%" title="14.3 s · Clock returns"></i>
+              <i class="scrub-marker" data-beat-marker="seaview:2" style="left:74%" title="29.6 s · Coffee returns"></i>
+              <i class="scrub-marker" data-beat-marker="seaview:3" style="left:85.0%" title="34.0 s · Butter returns"></i>
+              <div class="scrub-thumb" id="thumb-seaview"></div>
+            </div>
+            <span class="scrub-tooltip" id="tip-seaview" hidden>0.0 s</span>
+          </div>
+
+          <!-- Each model has its own earlier frame and synchronized return. -->
+          <div class="world-proof-dock">
+            <div class="proof-dock-head">
+              <div class="proof-tabs" role="group" aria-label="Inspect evolving objects in Seaview Room">
+                <button type="button" class="proof-tab active" data-world-tab="seaview" data-idx="0">Curtains · 9.7 s</button>
+                <button type="button" class="proof-tab" data-world-tab="seaview" data-idx="1">Alarm Clock · 14.3 s</button>
+                <button type="button" class="proof-tab" data-world-tab="seaview" data-idx="2">Coffee · 29.6 s</button>
+                <button type="button" class="proof-tab" data-world-tab="seaview" data-idx="3">Butter · 34.0 s</button>
+              </div>
+              <span class="beat-live-pill" id="beat-status-seaview" hidden>❚❚ Spotlight Inspection</span>
+            </div>
+
+            <div class="proof-models" id="pair-seaview">
+              <div class="proof-sequence" role="group" aria-label="EvolveWM">
+                <div class="proof-caption">
+                  <strong>EvolveWM</strong>
+                  <span id="seaview-delta">Gap 0.16 → 1.97 m</span>
+                </div>
+                <div class="proof-shot before-shot" id="shot-seaview-before">
+                  <img id="seaview-before-img" src="assets/v2/seaview-curtain-before.webp" alt="EvolveWM curtains before">
+                  <span class="shot-tag" id="seaview-before-tag">Before · 0.0 s</span>
+                </div>
+                <div class="proof-shot after-shot" id="shot-seaview-after">
+                  <img id="seaview-after-img" src="assets/v2/seaview-curtain-after.webp" alt="EvolveWM curtains on return">
+                  <span class="shot-tag ok" id="seaview-after-tag">Return · 9.7 s</span>
+                </div>
+              </div>
+
+              <div class="proof-sequence baseline" role="group" aria-label="SolarWM">
+                <div class="proof-caption">
+                  <strong>SolarWM</strong>
+                  <span id="seaview-base-delta">Gap stays narrow</span>
+                </div>
+                <div class="proof-shot before-shot" id="shot-seaview-base-before">
+                  <img id="seaview-base-before-img" src="assets/v2/seaview-curtain-solarwm-before.webp" alt="SolarWM curtains before">
+                  <span class="shot-tag" id="seaview-base-before-tag">Before · 0.0 s</span>
+                </div>
+                <div class="proof-shot bad-shot" id="shot-seaview-base">
+                  <img id="seaview-base-img" src="assets/v2/seaview-curtain-solarwm.webp" alt="SolarWM curtains on return">
+                  <span class="shot-tag bad" id="seaview-base-tag">Return · 9.7 s</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated Fly-Out Motion Layer (Video ROI -> Bottom Comparison Cards) -->
+          <div class="flyout-layer" id="flylayer-seaview" aria-hidden="true">
+            <svg class="flyout-svg" id="flysvg-seaview"></svg>
+            <div class="fly-clone bad" id="flyclone-seaview-base"><img alt=""></div>
+            <div class="fly-clone ok" id="flyclone-seaview-ours"><img alt=""></div>
+          </div>
+        </article>
+
+        <!-- World 2: Harbor Walk (27.5 s) — Identical 16:9 Video Width + Right-Side Live Proof Stage -->
+        <article class="world-showcase-card harbor-stage reveal" id="card-harbor" data-world="harbor">
+          <header class="world-stage-head">
+            <div class="world-stage-title">
+              <span class="dot-live" aria-hidden="true"></span>
+              <strong>Harbor Walk</strong>
+              <span class="ours-pill">EvolveWM</span>
+              <span class="stage-meta-pill">27.5 s Outdoor World</span>
+            </div>
+            <div class="world-stage-actions">
+              <span class="time-chip" id="time-harbor">0.0 / 27.5 s</span>
+              <button type="button" class="micro-btn" data-group-toggle="harbor"><svg class="icon"><use href="#i-pause"/></svg><span>Pause</span></button>
+              <button type="button" class="micro-btn" data-group-replay="harbor"><svg class="icon"><use href="#i-replay"/></svg><span>Replay</span></button>
+            </div>
+          </header>
+
+          <div class="harbor-split-body">
+            <!-- Left Column: Exact same 16:9 Video Size as Seaview + Scrub Rail -->
+            <div class="harbor-video-col">
+              <div class="vtile world-subtile ours-tile">
+                <div class="video-frame" id="frame-harbor-ours">
+                  <video id="video-harbor" data-sync-group="harbor" data-sync-master="true" muted loop playsinline preload="auto"
+                         src="assets/v2/world-harbor.mp4"
+                         poster="assets/v2/world-harbor.jpg"
+                         aria-label="EvolveWM Harbor Walk"></video>
+                  <div class="roi-stage-overlay" id="spot-harbor-ours" aria-hidden="true">
+                    <div class="roi-reticle ok" id="reticle-harbor-ours">
+                      <i class="c-tl"></i><i class="c-tr"></i><i class="c-bl"></i><i class="c-br"></i>
+                      <span class="reticle-badge ok" id="badge-harbor-ours">✓ Lifted 3.1 m</span>
+                    </div>
+                  </div>
+                  <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                </div>
+
+                <div class="world-scrub" id="scrub-harbor" role="slider" tabindex="0" aria-label="Scrub Harbor Walk timeline" aria-valuemin="0" aria-valuemax="27.5" aria-valuenow="0">
+                  <div class="scrub-rail">
+                    <div class="scrub-fill" id="fill-harbor"></div>
+                    <i class="scrub-marker" data-beat-marker="harbor:0" style="left:61.3%" title="16.8 s · Container returns"></i>
+                    <i class="scrub-marker" data-beat-marker="harbor:1" style="left:79.6%" title="21.9 s · Rowboat returns"></i>
+                    <i class="scrub-marker" data-beat-marker="harbor:2" style="left:95.1%" title="26.2 s · Drawbridge returns"></i>
+                    <div class="scrub-thumb" id="thumb-harbor"></div>
+                  </div>
+                  <span class="scrub-tooltip" id="tip-harbor" hidden>0.0 s</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Before vs. Return Visual Proof & 3-Object Evolution Ledger -->
+            <div class="harbor-proof-col">
+              <div class="proof-dock-head">
+                <div class="proof-tabs" role="group" aria-label="Inspect evolving objects in Harbor Walk">
+                  <button type="button" class="proof-tab active" data-world-tab="harbor" data-idx="0">Container · 16.8 s</button>
+                  <button type="button" class="proof-tab" data-world-tab="harbor" data-idx="1">Rowboat · 21.9 s</button>
+                  <button type="button" class="proof-tab" data-world-tab="harbor" data-idx="2">Drawbridge · 26.2 s</button>
+                </div>
+                <span class="beat-live-pill" id="beat-status-harbor" hidden>❚❚ Spotlight</span>
+              </div>
+
+              <div class="proof-pair" id="pair-harbor">
+                <div class="proof-shot before-shot" id="shot-harbor-before">
+                  <img id="harbor-before-img" src="assets/v2/harbor-container-before.webp" alt="Earlier state before leaving view">
+                  <span class="shot-tag" id="harbor-before-tag">BEFORE · 1.5 s</span>
+                </div>
+                <div class="proof-bridge">
+                  <span class="bridge-arrow" aria-hidden="true">→</span>
+                  <span class="bridge-delta" id="harbor-delta">Lift 0.4 → 3.1 m</span>
+                </div>
+                <div class="proof-shot after-shot" id="shot-harbor-after">
+                  <img id="harbor-after-img" src="assets/v2/harbor-container-after.webp" alt="Evolved state upon camera return">
+                  <span class="shot-tag ok" id="harbor-after-tag">RETURN · 16.8 s ✓</span>
+                </div>
+              </div>
+
+              <div class="harbor-ledger" role="group" aria-label="Harbor evolving processes">
+                <button type="button" class="ledger-row active" data-world-tab="harbor" data-idx="0">
+                  <span class="ledger-name">Crane Container</span>
+                  <span class="ledger-window">Off-screen 4.2 – 14.4 s</span>
+                  <strong class="ledger-val">Lift 0.4 → 3.1 m ✓</strong>
+                </button>
+                <button type="button" class="ledger-row" data-world-tab="harbor" data-idx="1">
+                  <span class="ledger-name">Oarsman &amp; Rowboat</span>
+                  <span class="ledger-window">Off-screen 14.6 – 19.6 s</span>
+                  <strong class="ledger-val">Glides +12.6 m ✓</strong>
+                </button>
+                <button type="button" class="ledger-row" data-world-tab="harbor" data-idx="2">
+                  <span class="ledger-name">Hinged Drawbridge</span>
+                  <span class="ledger-window">Off-screen 13.7 – 20.3 s</span>
+                  <strong class="ledger-val">Rises 0° → 58° ✓</strong>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animated Fly-Out Motion Layer (Video ROI -> Right-Side Return Card) -->
+          <div class="flyout-layer" id="flylayer-harbor" aria-hidden="true">
+            <svg class="flyout-svg" id="flysvg-harbor"></svg>
+            <div class="fly-clone ok" id="flyclone-harbor-ours"><img alt=""></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02. DEDICATED ALARM CLOCK SPOTLIGHT BENCHMARK -->
+  <section class="section-block surface-alt" id="clock-spotlight" aria-labelledby="clock-heading">
+    <div class="container" data-sync-container="clock">
+      <div class="sec-header sec-header-split reveal">
+        <div>
+          <span class="sec-index"><span>02</span> 9-MODEL SPOTLIGHT BENCHMARK</span>
+          <h2 id="clock-heading">6° Per Second — Even Out of Sight</h2>
+        </div>
+        <div class="spotlight-Jumpbar" role="group" aria-label="Inspect clock timestamps">
+          <button type="button" class="jump-chip" data-clock-jump="0.05">0.0 s · 0°</button>
+          <button type="button" class="jump-chip" data-clock-jump="6.0">6.0 s · Return (+36°)</button>
+          <button type="button" class="jump-chip" data-clock-jump="9.75">10 s · Final (+60°)</button>
+          <button type="button" class="micro-btn" data-group-toggle="clock"><svg class="icon"><use href="#i-pause"/></svg><span>Pause</span></button>
+          <button type="button" class="micro-btn" data-group-replay="clock"><svg class="icon"><use href="#i-replay"/></svg><span>Replay</span></button>
+        </div>
+      </div>
+
+      <!-- HERO SPOTLIGHT: EVOLVEWM -->
+      <div class="clock-hero-card reveal">
+        <header class="clock-hero-head">
+          <div class="hero-method-badge">
+            <strong>EvolveWM</strong>
+            <span class="ours-pill">OURS</span>
+          </div>
+          <div class="verdict-pill ok">
+            <svg class="icon"><use href="#i-check"/></svg>
+            Matches Programmed 6°/s (+36° @ 6s · +60° @ 10s)
+          </div>
+        </header>
+
+        <div class="clock-hero-stage">
+          <!-- Col 1: Full Scene Video -->
+          <div class="clock-main-view">
+            <div class="video-frame">
+              <video id="clock-master-video" data-sync-group="clock" data-sync-master="true" muted loop playsinline preload="auto"
+                     src="assets/v2/clock-evolvewm.mp4"
+                     poster="assets/v2/clock-evolvewm.jpg"
+                     aria-label="EvolveWM Alarm Clock Full View"></video>
+              <div class="roi-box" id="clock-roi-box" aria-hidden="true"><span>DIAL ROI</span></div>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+          </div>
+
+          <!-- Col 2: Live Vector Programmed Reference Dial (from Slide 11 media11) -->
+          <div class="clock-gauge-card">
+            <div class="subpanel-bar">
+              <span>PROGRAMMED REFERENCE</span>
+              <strong>6° / sec</strong>
+            </div>
+            <div class="vector-dial-wrap">
+              <svg viewBox="0 0 220 220" class="vector-dial" aria-label="Programmed second hand angle">
+                <circle cx="110" cy="110" r="92" fill="#ffffff" stroke="#0f766e" stroke-width="4.5"/>
+                <!-- Swept sector arc -->
+                <path id="clock-sector" d="" fill="#99f6e4" fill-opacity="0.5"/>
+                <path id="clock-rim-arc" d="" fill="none" stroke="#0d9488" stroke-width="5" stroke-linecap="round"/>
+                <!-- Ticks & numerals populated once by JS -->
+                <g id="clock-ticks"></g>
+                <!-- Dashed 12 o'clock 0 deg baseline -->
+                <line x1="110" y1="110" x2="110" y2="28" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 4"/>
+                <!-- Sweeping reference hand -->
+                <line id="clock-ref-hand" x1="110" y1="122" x2="110" y2="30" stroke="#0f766e" stroke-width="3.4" stroke-linecap="round"/>
+                <circle cx="110" cy="110" r="5.5" fill="#0f766e"/>
+                <circle cx="110" cy="110" r="2.2" fill="#ffffff"/>
+              </svg>
+            </div>
+            <div class="gauge-readouts">
+              <div><span>WORLD TIME</span><strong id="clock-time-txt">0.0 s</strong></div>
+              <div><span>TARGET Δθ</span><strong id="clock-angle-txt" class="teal-num">+0°</strong></div>
+            </div>
+          </div>
+
+          <!-- Col 3: Live 2.3x Magnified Dial Zoom + Moving Teal Rim Target Marker (from Slide 11 media12) -->
+          <div class="clock-zoom-card">
+            <div class="subpanel-bar">
+              <span>MAGNIFIED DIAL</span>
+              <span class="legend-inline"><i class="teal-tick-key"></i>Target</span>
+            </div>
+            <div class="zoom-lens-frame">
+              <video id="clock-zoom-video" data-sync-group="clock" muted loop playsinline preload="auto"
+                     src="assets/v2/clock-evolvewm-zoom.mp4"
+                     poster="assets/v2/clock-evolvewm-zoom.jpg"
+                     aria-label="EvolveWM Magnified Dial Face"></video>
+              <svg viewBox="0 0 480 480" class="zoom-overlay-svg" aria-hidden="true">
+                <!-- Swept target arc on outer rim -->
+                <path id="zoom-rim-arc" d="" fill="none" stroke="#14b8a6" stroke-width="7" stroke-opacity="0.72" stroke-linecap="round"/>
+                <!-- Rotating teal target marker on bezel -->
+                <g id="zoom-target-tick">
+                  <line x1="240" y1="30" x2="240" y2="56" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+                  <line x1="240" y1="32" x2="240" y2="54" stroke="#0d9488" stroke-width="5.5" stroke-linecap="round"/>
+                </g>
+              </svg>
+              <div class="away-curtain-pill" id="clock-away-pill" hidden>
+                <span>Camera Looks Away · State Still Ticking</span>
+              </div>
+            </div>
+            <div class="stamp-trio" aria-label="Keyframe dial verification">
+              <button type="button" class="stamp-pill" data-clock-jump="0.05"><strong>0 s</strong><span>0°</span></button>
+              <button type="button" class="stamp-pill ok" data-clock-jump="6.0"><strong>6 s</strong><span>+36° ✓</span></button>
+              <button type="button" class="stamp-pill ok" data-clock-jump="9.75"><strong>10 s</strong><span>+60° ✓</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Draggable Observation & Physics Dual Track -->
+        <div class="clock-dual-track">
+          <div class="obs-phases" id="clock-scrub-track" role="slider" tabindex="0" aria-label="Scrub 9-model clock timeline" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+            <span class="obs-vis" style="width:15%">Visible (0–1.5s)</span>
+            <span class="obs-hid" style="width:40%">Camera Looks Away · Out of View (1.5–5.5s)</span>
+            <span class="obs-ret" style="width:45%">Returned · Exact +36° → +60° Progression</span>
+            <i class="track-playhead" id="clock-playhead"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBORDINATE 4x2 NATIVE BASELINES WALL -->
+      <div class="baselines-wall-head reveal">
+        <span class="wall-title">8 Native World &amp; Video Models</span>
+        <span class="wall-legend">
+          <span><i class="legend-red-line"></i>Generated hand</span>
+          <span><i class="legend-teal-dash"></i>+60° target at 10 s</span>
+        </span>
+      </div>
+
+      <div class="clock-baselines-grid">
+        <figure class="vtile bad-tile reveal">
+          <header class="vtile-head"><strong>LynnReal-Omni</strong></header>
+          <div class="video-frame">
+            <video data-sync-group="clock" muted loop playsinline preload="metadata" src="assets/v2/clock-lynn.mp4" poster="assets/v2/clock-lynn.jpg" aria-label="LynnReal-Omni Alarm Clock"></video>
+            <div class="dial-pip" title="10 s dial vs +60° target"><img src="assets/v2/clock-inset-lynn.jpg" alt="LynnReal-Omni 10s dial"><span>10s</span></div>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Overshoots target (+240°)</span></footer>
+        </figure>
+
+        <figure class="vtile bad-tile reveal">
+          <header class="vtile-head"><strong>MiniMax-H3</strong></header>
+          <div class="video-frame">
+            <video data-sync-group="clock" muted loop playsinline preload="metadata" src="assets/v2/clock-minimax.mp4" poster="assets/v2/clock-minimax.jpg" aria-label="MiniMax-H3 Alarm Clock"></video>
+            <div class="dial-pip" title="10 s dial vs +60° target"><img src="assets/v2/clock-inset-minimax.jpg" alt="MiniMax-H3 10s dial"><span>10s</span></div>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Under-advances (+28°)</span></footer>
+        </figure>
+
+        <figure class="vtile bad-tile reveal">
+          <header class="vtile-head"><strong>SolarWM</strong></header>
+          <div class="video-frame">
+            <video data-sync-group="clock" muted loop playsinline preload="metadata" src="assets/v2/clock-solar.mp4" poster="assets/v2/clock-solar.jpg" aria-label="SolarWM Alarm Clock"></video>
+            <div class="dial-pip" title="10 s dial vs +60° target"><img src="assets/v2/clock-inset-solar.jpg" alt="SolarWM 10s dial"><span>10s</span></div>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Frozen near 12 (0°)</span></footer>
+        </figure>
+
+        <figure class="vtile bad-tile reveal">
+          <header class="vtile-head"><strong>Wan2.1-VACE-14B</strong></header>
+          <div class="video-frame">
+            <video data-sync-group="clock" muted loop playsinline preload="metadata" src="assets/v2/clock-wan21.mp4" poster="assets/v2/clock-wan21.jpg" aria-label="Wan2.1-VACE-14B Alarm Clock"></video>
+            <div class="dial-pip" title="10 s dial vs +60° target"><img src="assets/v2/clock-inset-wan21.jpg" alt="Wan2.1-VACE-14B 10s dial"><span>10s</span></div>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Frozen near 12 (0°)</span></footer>
+        </figure>
+
+        <figure class="vtile bad-tile reveal">
+          <header class="vtile-head"><strong>LingBot-World 2.0</strong></header>
+          <div class="video-frame">
+            <video data-sync-group="clock" muted loop playsinline preload="metadata" src="assets/v2/clock-lingbot.mp4" poster="assets/v2/clock-lingbot.jpg" aria-label="LingBot-World 2.0 Alarm Clock"></video>
+            <div class="dial-pip" title="10 s dial vs +60° target"><img src="assets/v2/clock-inset-lingbot.jpg" alt="LingBot-World 2.0 10s dial"><span>10s</span></div>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Frozen · Scene shifts</span></footer>
+        </figure>
+
+        <figure class="vtile bad-tile reveal">
+          <header class="vtile-head"><strong>Cosmos3-Nano</strong></header>
+          <div class="video-frame">
+            <video data-sync-group="clock" muted loop playsinline preload="metadata" src="assets/v2/clock-cosmos.mp4" poster="assets/v2/clock-cosmos.jpg" aria-label="Cosmos3-Nano Alarm Clock"></video>
+            <div class="dial-pip" title="10 s view"><img src="assets/v2/clock-inset-cosmos.jpg" alt="Cosmos3-Nano 10s edge"><span>10s</span></div>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Dial stays off-frame</span></footer>
+        </figure>
+
+        <figure class="vtile bad-tile reveal">
+          <header class="vtile-head"><strong>Wan2.2-I2V-A14B</strong></header>
+          <div class="video-frame">
+            <video data-sync-group="clock" muted loop playsinline preload="metadata" src="assets/v2/clock-wan22.mp4" poster="assets/v2/clock-wan22.jpg" aria-label="Wan2.2-I2V-A14B Alarm Clock"></video>
+            <div class="dial-pip" title="10 s view"><img src="assets/v2/clock-inset-wan22.jpg" alt="Wan2.2-I2V 10s view"><span>10s</span></div>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Never returns to clock</span></footer>
+        </figure>
+
+        <figure class="vtile bad-tile reveal">
+          <header class="vtile-head"><strong>ReMind</strong></header>
+          <div class="video-frame">
+            <video data-sync-group="clock" muted loop playsinline preload="metadata" src="assets/v2/clock-remind.mp4" poster="assets/v2/clock-remind.jpg" aria-label="ReMind Alarm Clock"></video>
+            <div class="dial-pip" title="10 s view"><img src="assets/v2/clock-inset-remind.jpg" alt="ReMind 10s view"><span>10s</span></div>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Never returns to clock</span></footer>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03. METHOD: PIPELINE + LIVE SYNCHRONIZED EXECUTION -->
+  <section class="section-block" id="method" aria-labelledby="method-heading">
+    <div class="container">
+      <div class="sec-header reveal">
+        <span class="sec-index"><span>03</span> ARCHITECTURE &amp; EXECUTION</span>
+        <h2 id="method-heading">Program the World. Render with Any Frozen Model.</h2>
+      </div>
+
+      <figure class="pipeline-card reveal">
+        <button type="button" class="zoom-trigger" id="open-pipeline-zoom" aria-label="Enlarge EvolveWM pipeline diagram">
+          <img src="assets/v2/pipeline.png" alt="EvolveWM pipeline architecture: Identifier, Programmatic State Evolver, State-to-Appearance Bridge, and Dual-Level Verifier">
+          <span class="zoom-hint"><svg class="icon"><use href="#i-expand"/></svg> Click to enlarge</span>
+        </button>
+      </figure>
+
+      <div class="method-live-box reveal" data-sync-container="method">
+        <div class="live-box-head">
+          <div class="live-title-group">
+            <span class="step-pill">LIVE EXECUTION</span>
+            <h3>Sponge Compression Across Curtain Occlusion</h3>
+          </div>
+          <div class="group-actions">
+            <span class="phase-indicator" id="method-phase-badge">Visible · Initial</span>
+            <button type="button" class="micro-btn" data-group-toggle="method" aria-label="Pause method trace">
+              <svg class="icon"><use href="#i-pause"/></svg><span>Pause</span>
+            </button>
+            <button type="button" class="micro-btn" data-group-replay="method" aria-label="Restart method trace">
+              <svg class="icon"><use href="#i-replay"/></svg><span>Replay</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="method-trio">
+          <div class="vtile state-panel">
+            <header class="vtile-head">
+              <strong>01 · Programmed State</strong>
+              <a class="code-link" href="assets/world.py" download>world.py ↓</a>
+            </header>
+            <div class="state-stage">
+              <div class="code-strip">
+                <code><span class="c-kw">def</span> <span class="c-fn">state_at</span>(t): h = <span class="c-fn">max</span>(H_MIN, H0 - v * t)</code>
+              </div>
+              <div class="cad-canvas">
+                <svg viewBox="0 0 360 154" aria-label="Live programmed sponge height">
+                  <defs>
+                    <pattern id="grid-pat" width="18" height="18" patternUnits="userSpaceOnUse">
+                      <path d="M 18 0 L 0 0 0 18" fill="none" stroke="#e5e9f0" stroke-width="0.8"/>
+                    </pattern>
+                  </defs>
+                  <rect width="360" height="154" fill="url(#grid-pat)"/>
+                  <path d="M48 138H322M64 16V138M312 16V138" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                  <rect id="svg-ram" x="171" y="8" width="18" height="26" fill="#94a3b8"/>
+                  <rect id="svg-plate" x="114" y="34" width="132" height="9" rx="1.5" fill="#475569"/>
+                  <rect x="136" y="43" width="88" height="93" rx="2" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>
+                  <rect id="svg-sponge" x="136" y="43" width="88" height="93" rx="2.5" fill="#eab308" fill-opacity="0.9" stroke="#ca8a04" stroke-width="1.4"/>
+                  <path id="svg-dim" d="M236 43h8m-4 0v93m-4 0h8" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+                  <text id="svg-height-txt" x="249" y="93" fill="#0369a1" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, monospace">24.4 cm</text>
+                </svg>
+              </div>
+              <div class="state-metrics">
+                <div><span>TIME</span><strong id="readout-time">0.0 s</strong></div>
+                <div><span>HEIGHT</span><strong id="readout-height">24.4 cm</strong></div>
+                <div><span>STRAIN</span><strong id="readout-strain">0%</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vtile">
+            <header class="vtile-head">
+              <strong>02 · Proxy Condition</strong>
+              <span class="chip-mini">With Curtain</span>
+            </header>
+            <div class="video-frame">
+              <video id="method-proxy-video" data-sync-group="method" muted loop playsinline preload="metadata"
+                     src="assets/v2/method-proxy.mp4"
+                     poster="assets/v2/method-proxy.jpg"
+                     aria-label="Observation-aware proxy condition"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            </div>
+          </div>
+
+          <div class="vtile ours-tile">
+            <header class="vtile-head">
+              <strong>03 · EvolveWM</strong>
+              <span class="ours-pill">OURS</span>
+            </header>
+            <div class="video-frame">
+              <video id="method-rgb-video" data-sync-group="method" data-sync-master="true" muted loop playsinline preload="metadata"
+                     src="assets/v2/method-rgb.mp4"
+                     poster="assets/v2/method-rgb.jpg"
+                     aria-label="EvolveWM generated sponge compression video"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="world-timeline">
+          <div class="timeline-track-wrap" id="method-scrub-track" role="slider" tabindex="0" aria-label="Scrub world time from 0 to 10 seconds" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+            <div class="timeline-zones" aria-hidden="true">
+              <span class="zone-vis" style="width:4.5%"></span>
+              <span class="zone-occ" style="width:38%"><em>Curtain Lowered · Program Continues Compressing</em></span>
+              <span class="zone-ret" style="width:57.5%"><em>Curtain Raised · Sponge Already Compressed</em></span>
+            </div>
+            <i class="track-playhead" id="method-playhead"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. MULTI-SCENARIO COMPARISONS (3 CASES x 4 COLUMNS WITH BOLD VERDICT PILLS) -->
+  <section class="section-block surface-alt" id="comparisons" aria-labelledby="comparisons-heading">
+    <div class="container">
+      <div class="sec-header reveal">
+        <span class="sec-index"><span>04</span> SIDE-BY-SIDE COMPARISONS</span>
+        <h2 id="comparisons-heading">Out-of-Sight State Progression Across Physical Domains</h2>
+      </div>
+
+      <!-- Case 1: Butter Melting -->
+      <div class="scenario-card reveal" data-sync-container="cmp-butter">
+        <div class="scenario-head">
+          <div class="scenario-title">
+            <span class="domain-pill thermal">Phase Change</span>
+            <h3>Butter Melting in Hot Skillet</h3>
+          </div>
+          <button type="button" class="micro-btn" data-group-replay="cmp-butter"><svg class="icon"><use href="#i-replay"/></svg><span>Replay Row</span></button>
+        </div>
+        <div class="matrix-4col">
+          <figure class="vtile ours-tile">
+            <header class="vtile-head"><strong>EvolveWM</strong><span class="ours-pill">OURS</span></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-butter" data-sync-master="true" muted loop playsinline preload="metadata" src="assets/v2/cmp-butter-evolvewm.mp4" poster="assets/v2/cmp-butter-evolvewm.jpg" aria-label="Butter Melting - EvolveWM"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill ok"><svg class="icon"><use href="#i-check"/></svg>Wide melted pool expands</span></footer>
+          </figure>
+
+          <figure class="vtile bad-tile">
+            <header class="vtile-head"><strong>LynnReal-Omni</strong></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-butter" muted loop playsinline preload="metadata" src="assets/v2/cmp-butter-lynn.mp4" poster="assets/v2/cmp-butter-lynn.jpg" aria-label="Butter Melting - LynnReal-Omni"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Minimal melting</span></footer>
+          </figure>
+
+          <figure class="vtile bad-tile">
+            <header class="vtile-head"><strong>MiniMax-H3</strong></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-butter" muted loop playsinline preload="metadata" src="assets/v2/cmp-butter-minimax.mp4" poster="assets/v2/cmp-butter-minimax.jpg" aria-label="Butter Melting - MiniMax-H3"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Block stays unmelted</span></footer>
+          </figure>
+
+          <figure class="vtile bad-tile">
+            <header class="vtile-head"><strong>Wan2.1-VACE-14B</strong></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-butter" muted loop playsinline preload="metadata" src="assets/v2/cmp-butter-wan21.mp4" poster="assets/v2/cmp-butter-wan21.jpg" aria-label="Butter Melting - Wan2.1-VACE-14B"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Block stays unmelted</span></footer>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Case 2: Container Lift -->
+      <div class="scenario-card reveal" data-sync-container="cmp-crane">
+        <div class="scenario-head">
+          <div class="scenario-title">
+            <span class="domain-pill mechanics">Rigid Motion</span>
+            <h3>Crane Container Hoist</h3>
+          </div>
+          <button type="button" class="micro-btn" data-group-replay="cmp-crane"><svg class="icon"><use href="#i-replay"/></svg><span>Replay Row</span></button>
+        </div>
+        <div class="matrix-4col">
+          <figure class="vtile ours-tile">
+            <header class="vtile-head"><strong>EvolveWM</strong><span class="ours-pill">OURS</span></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-crane" data-sync-master="true" muted loop playsinline preload="metadata" src="assets/v2/cmp-crane-evolvewm.mp4" poster="assets/v2/cmp-crane-evolvewm.jpg" aria-label="Container Lift - EvolveWM"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill ok"><svg class="icon"><use href="#i-check"/></svg>Hoisted high off pier</span></footer>
+          </figure>
+
+          <figure class="vtile bad-tile">
+            <header class="vtile-head"><strong>LynnReal-Omni</strong></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-crane" muted loop playsinline preload="metadata" src="assets/v2/cmp-crane-lynn.mp4" poster="assets/v2/cmp-crane-lynn.jpg" aria-label="Container Lift - LynnReal-Omni"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Stays grounded on pier</span></footer>
+          </figure>
+
+          <figure class="vtile bad-tile">
+            <header class="vtile-head"><strong>MiniMax-H3</strong></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-crane" muted loop playsinline preload="metadata" src="assets/v2/cmp-crane-minimax.mp4" poster="assets/v2/cmp-crane-minimax.jpg" aria-label="Container Lift - MiniMax-H3"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Insufficient clearance</span></footer>
+          </figure>
+
+          <figure class="vtile bad-tile">
+            <header class="vtile-head"><strong>Wan2.1-VACE-14B</strong></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-crane" muted loop playsinline preload="metadata" src="assets/v2/cmp-crane-wan21.mp4" poster="assets/v2/cmp-crane-wan21.jpg" aria-label="Container Lift - Wan2.1-VACE-14B"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Stalls mid-lift</span></footer>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Case 3: Coffee Brewing -->
+      <div class="scenario-card reveal" data-sync-container="cmp-coffee">
+        <div class="scenario-head">
+          <div class="scenario-title">
+            <span class="domain-pill fluid">Fluid Flow</span>
+            <h3>Espresso Filling Glass</h3>
+          </div>
+          <button type="button" class="micro-btn" data-group-replay="cmp-coffee"><svg class="icon"><use href="#i-replay"/></svg><span>Replay Row</span></button>
+        </div>
+        <div class="matrix-4col">
+          <figure class="vtile ours-tile">
+            <header class="vtile-head"><strong>EvolveWM</strong><span class="ours-pill">OURS</span></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-coffee" data-sync-master="true" muted loop playsinline preload="metadata" src="assets/v2/cmp-coffee-evolvewm.mp4" poster="assets/v2/cmp-coffee-evolvewm.jpg" aria-label="Coffee Brewing - EvolveWM"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill ok"><svg class="icon"><use href="#i-check"/></svg>Glass fills continuously</span></footer>
+          </figure>
+
+          <figure class="vtile bad-tile">
+            <header class="vtile-head"><strong>LynnReal-Omni</strong></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-coffee" muted loop playsinline preload="metadata" src="assets/v2/cmp-coffee-lynn.mp4" poster="assets/v2/cmp-coffee-lynn.jpg" aria-label="Coffee Brewing - LynnReal-Omni"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Shallow level on return</span></footer>
+          </figure>
+
+          <figure class="vtile bad-tile">
+            <header class="vtile-head"><strong>MiniMax-H3</strong></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-coffee" muted loop playsinline preload="metadata" src="assets/v2/cmp-coffee-minimax.mp4" poster="assets/v2/cmp-coffee-minimax.jpg" aria-label="Coffee Brewing - MiniMax-H3"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Glass remains empty</span></footer>
+          </figure>
+
+          <figure class="vtile bad-tile">
+            <header class="vtile-head"><strong>Wan2.1-VACE-14B</strong></header>
+            <div class="video-frame">
+              <video data-sync-group="cmp-coffee" muted loop playsinline preload="metadata" src="assets/v2/cmp-coffee-wan21.mp4" poster="assets/v2/cmp-coffee-wan21.jpg" aria-label="Coffee Brewing - Wan2.1-VACE-14B"></video>
+              <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+              <div class="video-progress"><span></span></div>
+            </div>
+            <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Under-filled on return</span></footer>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05. BACKBONE PORTABILITY (ONLY SECTION WITH BACKBONE LABELS) -->
+  <section class="section-block" id="portability" aria-labelledby="portability-heading">
+    <div class="container">
+      <div class="sec-header sec-header-split reveal">
+        <div>
+          <span class="sec-index"><span>05</span> BACKBONE PORTABILITY</span>
+          <h2 id="portability-heading">Plug-and-Play Gains Across Frozen Video Backbones</h2>
+        </div>
+        <div class="gain-badges" aria-label="Table 4 Overall score gains">
+          <span class="gain-chip">Cosmos3-Nano <strong>+57.7</strong></span>
+          <span class="gain-chip">MiniMax-H3 <strong>+22.7</strong></span>
+          <span class="gain-chip">Wan2.1-VACE <strong>+33.3</strong></span>
+        </div>
+      </div>
+
+      <!-- Portability Case 1: Sand Accumulation -->
+      <div class="portability-case reveal" data-sync-container="port-sand">
+        <div class="scenario-head">
+          <div class="scenario-title">
+            <span class="domain-pill granular">Granular Flow</span>
+            <h3>Sand Accumulation in Hourglass Jar</h3>
+          </div>
+          <button type="button" class="micro-btn" data-group-replay="port-sand"><svg class="icon"><use href="#i-replay"/></svg><span>Replay</span></button>
+        </div>
+
+        <div class="portability-pairs">
+          <div class="backbone-pair">
+            <figure class="vtile bad-tile">
+              <header class="vtile-head"><strong>Cosmos3-Nano</strong><span class="chip-mini">Native</span></header>
+              <div class="video-frame">
+                <video data-sync-group="port-sand" muted loop playsinline preload="metadata" src="assets/v2/port-sand-cosmos-nat.mp4" poster="assets/v2/port-sand-cosmos-nat.jpg" aria-label="Sand Accumulation - Native Cosmos3-Nano"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Jar geometry collapses</span></footer>
+            </figure>
+            <figure class="vtile ours-tile">
+              <header class="vtile-head"><strong>EvolveWM (Cosmos3-Nano)</strong></header>
+              <div class="video-frame">
+                <video data-sync-group="port-sand" data-sync-master="true" muted loop playsinline preload="metadata" src="assets/v2/port-sand-cosmos-evo.mp4" poster="assets/v2/port-sand-cosmos-evo.jpg" aria-label="Sand Accumulation - EvolveWM (Cosmos3-Nano)"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill ok"><svg class="icon"><use href="#i-check"/></svg>Tall sand mound builds</span></footer>
+            </figure>
+          </div>
+
+          <div class="backbone-pair">
+            <figure class="vtile bad-tile">
+              <header class="vtile-head"><strong>MiniMax-H3</strong><span class="chip-mini">Native</span></header>
+              <div class="video-frame">
+                <video data-sync-group="port-sand" muted loop playsinline preload="metadata" src="assets/v2/port-sand-minimax-nat.mp4" poster="assets/v2/port-sand-minimax-nat.jpg" aria-label="Sand Accumulation - Native MiniMax-H3"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Cardboard stays blocking</span></footer>
+            </figure>
+            <figure class="vtile ours-tile">
+              <header class="vtile-head"><strong>EvolveWM (MiniMax-H3)</strong></header>
+              <div class="video-frame">
+                <video data-sync-group="port-sand" muted loop playsinline preload="metadata" src="assets/v2/port-sand-minimax-evo.mp4" poster="assets/v2/port-sand-minimax-evo.jpg" aria-label="Sand Accumulation - EvolveWM (MiniMax-H3)"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill ok"><svg class="icon"><use href="#i-check"/></svg>Tall sand mound builds</span></footer>
+            </figure>
+          </div>
+
+          <div class="backbone-pair">
+            <figure class="vtile bad-tile">
+              <header class="vtile-head"><strong>Wan2.1-VACE-14B</strong><span class="chip-mini">Native</span></header>
+              <div class="video-frame">
+                <video data-sync-group="port-sand" muted loop playsinline preload="metadata" src="assets/v2/port-sand-wan21-nat.mp4" poster="assets/v2/port-sand-wan21-nat.jpg" aria-label="Sand Accumulation - Native Wan2.1-VACE-14B"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Mound stalled at 0 s level</span></footer>
+            </figure>
+            <figure class="vtile ours-tile">
+              <header class="vtile-head"><strong>EvolveWM (Wan2.1-VACE-14B)</strong></header>
+              <div class="video-frame">
+                <video data-sync-group="port-sand" muted loop playsinline preload="metadata" src="assets/v2/port-sand-wan21-evo.mp4" poster="assets/v2/port-sand-wan21-evo.jpg" aria-label="Sand Accumulation - EvolveWM (Wan2.1-VACE-14B)"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill ok"><svg class="icon"><use href="#i-check"/></svg>Tall sand mound builds</span></footer>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portability Case 2: Helium Balloon Inflation -->
+      <div class="portability-case reveal" data-sync-container="port-balloon">
+        <div class="scenario-head">
+          <div class="scenario-title">
+            <span class="domain-pill deform">Deformation</span>
+            <h3>Helium Balloon Inflation</h3>
+          </div>
+          <button type="button" class="micro-btn" data-group-replay="port-balloon"><svg class="icon"><use href="#i-replay"/></svg><span>Replay</span></button>
+        </div>
+
+        <div class="portability-pairs">
+          <div class="backbone-pair">
+            <figure class="vtile bad-tile">
+              <header class="vtile-head"><strong>Cosmos3-Nano</strong><span class="chip-mini">Native</span></header>
+              <div class="video-frame">
+                <video data-sync-group="port-balloon" muted loop playsinline preload="metadata" src="assets/v2/port-balloon-cosmos-nat.mp4" poster="assets/v2/port-balloon-cosmos-nat.jpg" aria-label="Balloon Inflation - Native Cosmos3-Nano"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Curtain tangles on tank</span></footer>
+            </figure>
+            <figure class="vtile ours-tile">
+              <header class="vtile-head"><strong>EvolveWM (Cosmos3-Nano)</strong></header>
+              <div class="video-frame">
+                <video data-sync-group="port-balloon" data-sync-master="true" muted loop playsinline preload="metadata" src="assets/v2/port-balloon-cosmos-evo.mp4" poster="assets/v2/port-balloon-cosmos-evo.jpg" aria-label="Balloon Inflation - EvolveWM (Cosmos3-Nano)"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill ok"><svg class="icon"><use href="#i-check"/></svg>Balloon expands on return</span></footer>
+            </figure>
+          </div>
+
+          <div class="backbone-pair">
+            <figure class="vtile bad-tile">
+              <header class="vtile-head"><strong>MiniMax-H3</strong><span class="chip-mini">Native</span></header>
+              <div class="video-frame">
+                <video data-sync-group="port-balloon" muted loop playsinline preload="metadata" src="assets/v2/port-balloon-minimax-nat.mp4" poster="assets/v2/port-balloon-minimax-nat.jpg" aria-label="Balloon Inflation - Native MiniMax-H3"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Curtain never lifts</span></footer>
+            </figure>
+            <figure class="vtile ours-tile">
+              <header class="vtile-head"><strong>EvolveWM (MiniMax-H3)</strong></header>
+              <div class="video-frame">
+                <video data-sync-group="port-balloon" muted loop playsinline preload="metadata" src="assets/v2/port-balloon-minimax-evo.mp4" poster="assets/v2/port-balloon-minimax-evo.jpg" aria-label="Balloon Inflation - EvolveWM (MiniMax-H3)"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill ok"><svg class="icon"><use href="#i-check"/></svg>Balloon expands on return</span></footer>
+            </figure>
+          </div>
+
+          <div class="backbone-pair">
+            <figure class="vtile bad-tile">
+              <header class="vtile-head"><strong>Wan2.1-VACE-14B</strong><span class="chip-mini">Native</span></header>
+              <div class="video-frame">
+                <video data-sync-group="port-balloon" muted loop playsinline preload="metadata" src="assets/v2/port-balloon-wan21-nat.mp4" poster="assets/v2/port-balloon-wan21-nat.jpg" aria-label="Balloon Inflation - Native Wan2.1-VACE-14B"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill bad"><svg class="icon"><use href="#i-cross"/></svg>Volume unchanged</span></footer>
+            </figure>
+            <figure class="vtile ours-tile">
+              <header class="vtile-head"><strong>EvolveWM (Wan2.1-VACE-14B)</strong></header>
+              <div class="video-frame">
+                <video data-sync-group="port-balloon" muted loop playsinline preload="metadata" src="assets/v2/port-balloon-wan21-evo.mp4" poster="assets/v2/port-balloon-wan21-evo.jpg" aria-label="Balloon Inflation - EvolveWM (Wan2.1-VACE-14B)"></video>
+                <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+                <div class="video-progress"><span></span></div>
+              </div>
+              <footer class="vtile-verdict"><span class="verdict-pill ok"><svg class="icon"><use href="#i-check"/></svg>Balloon expands on return</span></footer>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06. SELECTED 12 EVOLVEWM GALLERY (4x3 FULL GRID) -->
+  <section class="section-block surface-alt" id="demos" aria-labelledby="demos-heading">
+    <div class="container">
+      <div class="sec-header reveal">
+        <span class="sec-index"><span>06</span> EVOLVEWM GALLERY</span>
+        <h2 id="demos-heading">Twelve Diverse Evolving Physical Processes</h2>
+      </div>
+
+      <div class="demos-grid">
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-curtains.mp4" poster="assets/v2/demo-curtains.jpg" aria-label="Curtains Opening"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Curtains Opening</strong><span class="domain-dot mechanics">Motion</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-can-crush.mp4" poster="assets/v2/demo-can-crush.jpg" aria-label="Metal Can Buckling"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Metal Can Buckling</strong><span class="domain-dot deform">Deform</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-rocket.mp4" poster="assets/v2/demo-rocket.jpg" aria-label="Rocket Ascent"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Rocket Ascent</strong><span class="domain-dot mechanics">Motion</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-sponge-water.mp4" poster="assets/v2/demo-sponge-water.jpg" aria-label="Sponge Swelling"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Sponge Swelling</strong><span class="domain-dot deform">Deform</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-upipe.mp4" poster="assets/v2/demo-upipe.jpg" aria-label="U-Tube Displacement"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>U-Tube Displacement</strong><span class="domain-dot fluid">Fluid</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-paper-wick.mp4" poster="assets/v2/demo-paper-wick.jpg" aria-label="Capillary Wicking"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Capillary Wicking</strong><span class="domain-dot fluid">Fluid</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-syrup.mp4" poster="assets/v2/demo-syrup.jpg" aria-label="Syrup Filling Jar"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Syrup Filling Jar</strong><span class="domain-dot fluid">Fluid</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-match.mp4" poster="assets/v2/demo-match.jpg" aria-label="Match Burning"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Match Burning</strong><span class="domain-dot thermal">Thermal</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-syrup-spread.mp4" poster="assets/v2/demo-syrup-spread.jpg" aria-label="Syrup Spreading"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Syrup Spreading</strong><span class="domain-dot fluid">Fluid</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-foam.mp4" poster="assets/v2/demo-foam.jpg" aria-label="Beer Foam Settling"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Beer Foam Settling</strong><span class="domain-dot thermal">Phase</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-door.mp4" poster="assets/v2/demo-door.jpg" aria-label="Door Closing"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Door Closing</strong><span class="domain-dot mechanics">Motion</span></figcaption>
+        </figure>
+
+        <figure class="vtile gallery-tile reveal">
+          <div class="video-frame">
+            <video muted loop playsinline preload="metadata" src="assets/v2/demo-alka-fizz.mp4" poster="assets/v2/demo-alka-fizz.jpg" aria-label="Effervescent Dissolution"></video>
+            <button type="button" class="video-toggle" aria-label="Pause video"><svg class="icon"><use href="#i-pause"/></svg></button>
+            <div class="video-progress"><span></span></div>
+          </div>
+          <figcaption class="gallery-bar"><strong>Effervescent Tablet</strong><span class="domain-dot thermal">Reaction</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07. QUANTITATIVE RESULTS & BIBTEX -->
+  <section class="section-block" id="results" aria-labelledby="results-heading">
+    <div class="container narrow-container">
+      <div class="sec-header reveal">
+        <span class="sec-index"><span>07</span> QUANTITATIVE BENCHMARK</span>
+        <h2 id="results-heading">100-Task StEvo-Bench Evaluation</h2>
+      </div>
+
+      <div class="table-panel reveal" tabindex="0" role="region" aria-labelledby="results-heading">
+        <table class="booktabs-table">
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Hiding &amp; return ↑</th>
+              <th scope="col">Progress at return ↑</th>
+              <th scope="col">Hidden evolution success ↑</th>
+              <th scope="col">Action completion ↑</th>
+              <th scope="col" class="overall-col">Overall (%) ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Wan2.1-VACE-14B</th>
+              <td>39.0</td>
+              <td>0.0</td>
+              <td>0.0</td>
+              <td>42.4</td>
+              <td class="bar-cell"><span class="cell-bar" style="--w:20.35%"></span><b>20.35</b></td>
+            </tr>
+            <tr>
+              <th scope="row">Wan2.2-I2V-A14B</th>
+              <td>50.0</td>
+              <td>4.0</td>
+              <td>3.0</td>
+              <td>56.7</td>
+              <td class="bar-cell"><span class="cell-bar" style="--w:28.43%"></span><b>28.43</b></td>
+            </tr>
+            <tr>
+              <th scope="row">MiniMax-H3</th>
+              <td>69.0</td>
+              <td><u>21.0</u></td>
+              <td><u>17.0</u></td>
+              <td>60.7</td>
+              <td class="bar-cell"><span class="cell-bar" style="--w:41.93%"></span><b>41.93</b></td>
+            </tr>
+            <tr>
+              <th scope="row">ReMind</th>
+              <td>8.0</td>
+              <td>1.0</td>
+              <td>0.0</td>
+              <td>28.3</td>
+              <td class="bar-cell"><span class="cell-bar" style="--w:9.33%"></span><b>9.33</b></td>
+            </tr>
+            <tr>
+              <th scope="row">LingBot-World 2.0</th>
+              <td>67.0</td>
+              <td>3.0</td>
+              <td>3.0</td>
+              <td>27.1</td>
+              <td class="bar-cell"><span class="cell-bar" style="--w:25.03%"></span><b>25.03</b></td>
+            </tr>
+            <tr>
+              <th scope="row">Cosmos3-Nano</th>
+              <td>4.0</td>
+              <td>0.0</td>
+              <td>0.0</td>
+              <td>53.3</td>
+              <td class="bar-cell"><span class="cell-bar" style="--w:14.33%"></span><b>14.33</b></td>
+            </tr>
+            <tr>
+              <th scope="row">SolarWM</th>
+              <td><u>76.0</u></td>
+              <td>0.0</td>
+              <td>0.0</td>
+              <td>45.9</td>
+              <td class="bar-cell"><span class="cell-bar" style="--w:30.48%"></span><b>30.48</b></td>
+            </tr>
+            <tr>
+              <th scope="row">LynnReal-Omni</th>
+              <td>62.0</td>
+              <td><u>21.0</u></td>
+              <td>15.0</td>
+              <td><u>71.7</u></td>
+              <td class="bar-cell"><span class="cell-bar" style="--w:42.43%"></span><b><u>42.43</u></b></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="ours-row">
+              <th scope="row">EvolveWM <span class="ours-pill">OURS</span></th>
+              <td><strong>99.0</strong></td>
+              <td><strong>68.0</strong></td>
+              <td><strong>49.0</strong></td>
+              <td><strong>72.1</strong></td>
+              <td class="bar-cell"><span class="cell-bar ours-bar" style="--w:72.03%"></span><strong>72.03</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="bibtex-block reveal" id="bibtex">
+        <div class="bibtex-head">
+          <strong>BibTeX</strong>
+          <button type="button" class="micro-btn" id="copy-bibtex">
+            <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+          </button>
+        </div>
+        <pre><code id="bibtex-code">@article{yang2026evolvewm,
+  title   = {EvolveWM: Sustaining Continuous World State Evolution in World Models},
+  author  = {Yang, Junjie and Ding, Yixuan and Quan, Ruijie and Yang, Yi},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span><strong>EvolveWM</strong> · ReLER Lab, Zhejiang University</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged pipeline figure" hidden>
+  <img src="assets/v2/pipeline.png" alt="Enlarged EvolveWM pipeline diagram">
+</div>
+
+<script type="module" src="app.js?v=20261212.v8"></script>
+</body>
+</html>

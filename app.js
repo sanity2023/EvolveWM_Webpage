@@ -201,7 +201,8 @@ function renderAmbient(now) {
   // Subtle click ripple rings
   cursorState.ripples = cursorState.ripples.filter((r) => now - r.t < 460);
   for (const r of cursorState.ripples) {
-    const p = (now - r.t) / 460;
+    // A pointer event can arrive after the current frame's timestamp.
+    const p = clamp((now - r.t) / 460, 0, 1);
     const ease = 1 - (1 - p) ** 3;
     cCtx.strokeStyle = `rgba(2,132,199,${((1 - p) * 0.28).toFixed(3)})`;
     cCtx.lineWidth = 1.5 * (1 - p * 0.5);

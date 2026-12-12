@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfcfe">
-  <meta name="description" content="EvolveWM: Sustaining Continuous World State Evolution in World Models.">
+  <meta name="description" content="EvolveWM: Sustaining Continuous World State Evolution in World Models. ReLER Lab, College of Artificial Intelligence, Zhejiang University.">
   <title>EvolveWM · Sustaining Continuous World State Evolution in World Models</title>
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=20261212.v8">
+  <link rel="stylesheet" href="style.css?v=20261213.v9">
 </head>
 <body>
 <canvas id="ambient-canvas" aria-hidden="true"></canvas>
@@ -43,7 +43,7 @@
       <a href="#results">Results</a>
     </nav>
     <div class="topbar-controls">
-      <button type="button" class="fx-btn" id="fx-toggle" aria-pressed="true" aria-label="Toggle ambient motion">
+      <button type="button" class="fx-btn" id="fx-toggle" aria-pressed="true" aria-label="Toggle ambient motion" title="Toggle ambient motion">
         <span aria-hidden="true">✧</span><span class="fx-txt">Motion</span>
       </button>
       <div class="speed-pill" role="group" aria-label="Global playback speed">
@@ -59,15 +59,9 @@
 <main id="top">
   <!-- HERO -->
   <section class="hero-section" id="hero">
-    <div class="hero-wash" aria-hidden="true"></div>
     <div class="container hero-inner">
-      <div class="hero-eyebrow">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span>EXECUTABLE WORLD STATE EVOLUTION</span>
-      </div>
-
       <h1 class="paper-title">
-        <span class="wordmark-shimmer">EvolveWM</span>: Sustaining Continuous World State Evolution in World Models
+        <span class="paper-name">EvolveWM</span>: Sustaining Continuous World State Evolution in World Models
       </h1>
 
       <div class="paper-authors">
@@ -76,7 +70,7 @@
         <span>Ruijie Quan</span>
         <span>Yi Yang</span>
       </div>
-      <div class="paper-affil">ReLER Lab, Zhejiang University</div>
+      <p class="paper-affil">ReLER Lab, College of Artificial Intelligence, Zhejiang University</p>
 
       <div class="hero-links">
         <a class="pill-btn primary" href="assets/EvolveWM.pdf" target="_blank" rel="noopener">
@@ -1262,7 +1256,10 @@
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <span><strong>EvolveWM</strong> · ReLER Lab, Zhejiang University</span>
+    <div class="footer-credit">
+      <strong>EvolveWM</strong>
+      <span>ReLER Lab, College of Artificial Intelligence, Zhejiang University</span>
+    </div>
     <a href="#top">Back to top ↑</a>
   </div>
 </footer>
@@ -1271,6 +1268,6 @@
   <img src="assets/v2/pipeline.png" alt="Enlarged EvolveWM pipeline diagram">
 </div>
 
-<script type="module" src="app.js?v=20261212.v8"></script>
+<script type="module" src="app.js?v=20261213.v9"></script>
 </body>
 </html>

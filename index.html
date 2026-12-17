@@ -5,9 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfcfe">
   <meta name="description" content="EvolveWM: Sustaining Continuous World State Evolution in World Models. ReLER Lab, College of Artificial Intelligence, Zhejiang University.">
-  <title>EvolveWM · Sustaining Continuous World State Evolution in World Models</title>
+  <title>EvolveWM: Sustaining Continuous World State Evolution in World Models</title>
+  <meta name="citation_title" content="EvolveWM: Sustaining Continuous World State Evolution in World Models">
+  <meta name="citation_author" content="Junjie Yang">
+  <meta name="citation_author" content="Yixuan Ding">
+  <meta name="citation_author" content="Ruijie Quan">
+  <meta name="citation_author" content="Yi Yang">
+  <meta name="citation_publication_date" content="2026/12/13">
+  <meta name="citation_arxiv_id" content="2612.20739">
+  <meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.20739">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.20739">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=20261213.v9">
+  <link rel="stylesheet" href="style.css?v=20261218.v10">
 </head>
 <body>
 <canvas id="ambient-canvas" aria-hidden="true"></canvas>
@@ -23,7 +32,6 @@
   <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" stroke-width="2.4"/></symbol>
   <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></symbol>
-  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></symbol>
   <symbol id="i-bib" viewBox="0 0 24 24"><path d="M8 4H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"/></symbol>
 </svg>
 
@@ -71,15 +79,12 @@
         <span>Yi Yang</span>
       </div>
       <p class="paper-affil">ReLER Lab, College of Artificial Intelligence, Zhejiang University</p>
+      <a class="paper-arxiv" href="https://arxiv.org/abs/2612.20739" target="_blank" rel="noopener">arXiv:2612.20739</a>
 
       <div class="hero-links">
-        <a class="pill-btn primary" href="assets/EvolveWM.pdf?v=3ee0258d" target="_blank" rel="noopener">
+        <a class="pill-btn primary" href="https://arxiv.org/pdf/2612.20739" target="_blank" rel="noopener">
           <svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg>
           Read Paper
-        </a>
-        <a class="pill-btn" href="https://github.com/sanity2023/EvolveWM_Webpage" target="_blank" rel="noopener">
-          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
-          GitHub
         </a>
         <a class="pill-btn" href="#bibtex">
           <svg class="icon" aria-hidden="true"><use href="#i-bib"/></svg>
@@ -608,7 +613,6 @@
           <div class="vtile state-panel">
             <header class="vtile-head">
               <strong>01 · Programmed State</strong>
-              <a class="code-link" href="assets/world.py" download>world.py ↓</a>
             </header>
             <div class="state-stage">
               <div class="code-strip">
@@ -1243,11 +1247,14 @@
             <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
           </button>
         </div>
-        <pre><code id="bibtex-code">@article{yang2026evolvewm,
-  title   = {EvolveWM: Sustaining Continuous World State Evolution in World Models},
-  author  = {Yang, Junjie and Ding, Yixuan and Quan, Ruijie and Yang, Yi},
-  journal = {arXiv preprint},
-  year    = {2026}
+        <pre><code id="bibtex-code">@misc{yang2026evolvewmsustainingcontinuousworld,
+  title={EvolveWM: Sustaining Continuous World State Evolution in World Models},
+  author={Junjie Yang and Yixuan Ding and Ruijie Quan and Yi Yang},
+  year={2026},
+  eprint={2612.20739},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV},
+  url={https://arxiv.org/abs/2612.20739},
 }</code></pre>
       </div>
     </div>

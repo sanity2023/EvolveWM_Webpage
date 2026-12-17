@@ -320,6 +320,19 @@ main, .site-footer {
   color: var(--ink-2);
 }
 
+.paper-arxiv {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.paper-arxiv:hover,
+.paper-arxiv:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .hero-links {
   margin-top: 18px;
   display: flex;
@@ -1960,16 +1973,6 @@ body.effects-off .reveal {
   gap: 16px;
 }
 
-.code-link {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ours-dark);
-}
-
-.code-link:hover {
-  text-decoration: underline;
-}
-
 .state-stage {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -2363,7 +2366,8 @@ body.effects-off .reveal {
   background: #f5f8fc;
   border: 1.5px solid var(--border);
   border-radius: var(--radius);
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: var(--mono);
   font-size: 13px;
   line-height: 1.6;
